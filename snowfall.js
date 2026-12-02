@@ -49,7 +49,7 @@ const CONFIG = {
   PLOW_WIDTH: 75, // Snowplow sprite width (px)
   PLOW_HEIGHT: 57, // Snowplow sprite height (px)
   PLOW_BLADE_CLEARANCE: 2, // Clearing margin ahead of the plow blade (px)
-  PLOW_IMAGE_URL: "https://cdn.jsdelivr.net/gh/EduardDanilov/snowfall@1.0.0/assets/sleigh.png", // Path or Data URL to the snowplow image
+  PLOW_IMAGE_URL: "https://cdn.jsdelivr.net/gh/EduardDanilov/snowfall@1.0.1/assets/sleigh.png", // Path or Data URL to the snowplow image
   PLOW_DIRECTION: "both", // Travel direction: "ltr" (left-to-right), "rtl" (right-to-left), or "both"
 
   // --- Cursor shovel interaction ---
