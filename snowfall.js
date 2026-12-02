@@ -327,7 +327,7 @@ const OVERLAY_CANVASES = new WeakSet();
 class Snowfall {
   constructor(elements = []) {
     this.flakes = [];
-    this.obstacles = [];
+    this.targets = [];
     this._snowbanks = [];
     this._snowbankEdgeFactors = [];
     this._snowbankTotals = [];
@@ -356,7 +356,7 @@ class Snowfall {
       return;
     }
     for (let i = 0; i < this._elements.length; i++) {
-      this.obstacles.push({
+      this.targets.push({
         x: 0,
         y: 0,
         w: 0,
@@ -368,7 +368,7 @@ class Snowfall {
       this._snowbankTotals.push(0);
       this._snowbankGradients.push(null);
     }
-    this._obstacleCount = this.obstacles.length;
+    this._obstacleCount = this.targets.length;
     this._createCanvas();
     if (!this.ctx) {
       this.destroy();
@@ -547,8 +547,8 @@ class Snowfall {
   _rebuildObstacleGrid() {
     this.obstacleGrid.resize(this._worldWidth, this._worldHeight);
     this.obstacleGrid.clear();
-    for (let i = 0; i < this.obstacles.length; i++) {
-      this._registerObstacle(this.obstacles[i]);
+    for (let i = 0; i < this.targets.length; i++) {
+      this._registerObstacle(this.targets[i]);
     }
   }
   _syncElementObstacles() {
@@ -556,7 +556,7 @@ class Snowfall {
     for (let i = 0; i < this._elements.length; i++) {
       const el = this._elements[i];
       const rect = el.getBoundingClientRect();
-      const obstacle = this.obstacles[i];
+      const obstacle = this.targets[i];
       const isVisible = el.isConnected && rect.width > 0 && rect.height > 0;
       const x = isVisible ? rect.left + window.scrollX : 0;
       const y = isVisible ? rect.top + window.scrollY : 0;
@@ -749,7 +749,7 @@ class Snowfall {
   _spawnPlow() {
     const eligibleIndices = [];
     for (let i = 0; i < this._obstacleCount; i++) {
-      const obstacle = this.obstacles[i];
+      const obstacle = this.targets[i];
       if (obstacle.w > CONFIG.PLOW_WIDTH && obstacle.h > 0) {
         eligibleIndices.push(i);
       }
@@ -772,7 +772,7 @@ class Snowfall {
       targetIndex = eligibleIndices[nextPos];
     }
     this._lastPlowIndex = targetIndex;
-    const target = this.obstacles[targetIndex];
+    const target = this.targets[targetIndex];
     let dir;
     if (CONFIG.PLOW_DIRECTION === "ltr") {
       dir = 1;
@@ -801,7 +801,7 @@ class Snowfall {
       return;
     }
     const p = this._plow;
-    const target = this.obstacles[p.obstacleIndex];
+    const target = this.targets[p.obstacleIndex];
     const heights = this._snowbanks[p.obstacleIndex];
     if (!target || target.w <= 0 || !heights) {
       this._plow = null;
@@ -885,7 +885,7 @@ class Snowfall {
     const idx = hitObstacle.index;
     const heights = this._snowbanks[idx];
     const edgeFactors = this._snowbankEdgeFactors[idx];
-    const block = this.obstacles[idx];
+    const block = this.targets[idx];
     if (!heights || heights.length === 0 || !block || block.w <= 0) return;
     const centerX = flake.x + flake.size * 0.5;
     const relX = centerX - block.x;
@@ -917,7 +917,7 @@ class Snowfall {
     const ctx = this.ctx;
     for (let i = 0; i < this._obstacleCount; i++) {
       if (this._snowbankTotals[i] <= 0.2) continue;
-      const block = this.obstacles[i];
+      const block = this.targets[i];
       const heights = this._snowbanks[i];
       if (!block || block.w <= 0 || !heights || heights.length < 2) continue;
       if (
@@ -1132,7 +1132,7 @@ class Snowfall {
     this._mutationObserver?.disconnect();
     this.canvas?.remove();
     this.flakes.length = 0;
-    this.obstacles.length = 0;
+    this.targets.length = 0;
     this._snowbanks.length = 0;
     this._snowbankEdgeFactors.length = 0;
     this._snowbankTotals.length = 0;
@@ -1146,4 +1146,8 @@ class Snowfall {
     this._elements = null;
   }
 }
-export default Snowfall;
+if (typeof module !== "undefined" && typeof module.exports !== "undefined") {
+  module.exports = Snowfall;
+} else {
+  window.Snowfall = Snowfall;
+}
